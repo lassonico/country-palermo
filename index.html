@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Country Burger hamburguesas en Palermo Huila</title>
+    <meta name="theme-color" content="#121212">
+    <link rel="manifest" href="manifest.json">
+    <!-- Conexión previa optimizada -->
+     <meta name="description" content="Country Burger es el restaurante de hamburguesas mejor posicionado con la hamburguesas más deliciosas de todo el municipio"> 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- Una sola llamada con solo las fuentes que usas y display=block -->
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@300;400;500;600;700&display=block" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+
+    <header>
+        <div class="header-tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"></path></svg>
+            HAMBURGUESAS & MÁS
+        </div>
+        <h1>COUNTRY BURGER</h1>
+        <p class="header-subtitle">Las mejores hamburguesas artesanales, salchipapas y patacones.</p>
+    </header>
+    
+    <nav class="categories-nav" id="categories-nav"></nav>
+    
+    <main class="menu-container" id="menu-list"></main>
+
+    <button id="cart-btn" onclick="openCart()">🛒 Ver Pedido (<span id="cart-count">0</span>)</button>
+
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content product-detail-modal">
+            <button class="modal-close" onclick="closeModal('product-modal')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <div class="modal-header-left">
+                <span class="modal-cat-label" id="modal-product-cat">CATEGORÍA</span>
+                <h2 class="modal-title-left" id="modal-product-name">PRODUCTO</h2>
+            </div>
+            
+            <p id="modal-product-desc" class="modal-desc-text"></p>
+            
+            <div id="modal-cat-desc-box" class="modal-info-box" style="display: none;"></div>
+            
+            <div class="qty-row">
+                <span class="qty-label">CANTIDAD</span>
+                <div class="qty-pill">
+                    <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                    <span class="qty-display" id="modal-qty">1</span>
+                    <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+            </div>
+
+            <!-- Nuevo: Campo de comentarios del producto -->
+            <div class="form-group" style="margin-bottom: 25px;">
+                <label>Notas o modificaciones (Opcional)</label>
+                <input type="text" id="modal-product-comment" class="form-control" placeholder="Ej: Sin salsas, sin cebolla...">
+            </div>
+            
+            <button class="btn-primary" onclick="addToCart()" id="btn-add-cart">Agregar · $0</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="cart-modal">
+        <div class="modal-content cart-detail-modal">
+            <strong style="font-weight: 100; font-size: 12px; color: #a8a29a;" onclick="closeModal('cart-modal')">seguir pidiendo</strong>
+            <button class="modal-close" onclick="closeModal('cart-modal')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+            <h2 class="modal-title" style="text-align: left; margin-top: 10px;">TU PEDIDO</h2>
+            <div id="cart-items-container" class="cart-items-list"></div>
+            
+            <div class="cart-total-box">
+                <span>Total a Pagar</span>
+                <span id="cart-total-amount">$0</span>
+            </div>
+
+            <h3 class="modal-title" style="font-size: 1.3rem; margin-top: 25px; text-align: left;">DATOS DE ENVÍO</h3>
+            <form id="checkout-form">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" placeholder="Tu nombre completo" class="form-control" id="form-name" oninput="validateForm()">
+                    <div class="error-msg" id="err-name">Solo letras y números.</div>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" placeholder="telefono o WhatsApp" class="form-control" id="form-phone" oninput="validateForm()">
+                    <div class="error-msg" id="err-phone">Solo números.</div>
+                </div>
+                <div class="form-group">
+                    <label>Dirección</label>
+                    <input type="text" placeholder="Dirección y barrio" class="form-control" id="form-address" oninput="validateForm()">
+                    <div class="error-msg" id="err-address">Solo letras, números, símbolos # y -.</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Forma de pago</label>
+                    <div class="select-wrapper">
+                        <!-- Ajuste de los VALUES -->
+                        <select class="form-control select-styled" id="form-payment" onchange="handlePaymentChange(); validateForm()">
+                            <option value="">Seleccione...</option>
+                            <option value="Nequi">Nequi</option>
+                            <option value="Daviplata">Daviplata</option>
+                            <option value="Efectivo">Efectivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Ajuste de IDs y llamado a la función copy -->
+                <div id="pay-nequi" class="payment-info">
+                    <div class="payment-details">
+                        <span class="payment-label">Nequi</span>
+                        <strong class="payment-number" id="num-nequi">3143935803</strong>
+                    </div>
+                    <button type="button" class="copy-btn" onclick="copyText('num-nequi')">
+                        Copiar
+                    </button>
+                </div>
+
+                <div id="pay-daviplata" class="payment-info">
+                    <div class="payment-details">
+                        <span class="payment-label">Daviplata</span>
+                        <strong class="payment-number" id="num-daviplata">3143935803</strong>
+                    </div>
+                    <button type="button" class="copy-btn" onclick="copyText('num-daviplata')">
+                        Copiar
+                    </button>
+                </div>
+
+                <div id="pay-efectivo" class="payment-info">
+                    <div style="width: 100%; text-align: left;">
+                        <span class="payment-label" style="display: block; margin-bottom: 8px;">¿CON CUÁNTO PAGAS? (PARA EL CAMBIO)</span>
+                        <input type="text" class="form-control" id="form-change" oninput="validateForm()" placeholder="Ej: 50.000">
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" style="margin-top: 25px;" id="btn-confirm" disabled onclick="submitOrder()">Confirmar Pedido</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="success-modal">
+        <div class="modal-content" style="text-align: center; border-radius: 24px; padding: 40px 24px; margin-bottom: 40vh;">
+            <div style="background: rgba(245, 158, 11, 0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4AC900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </div>
+            <h2 class="modal-title" style="color: #F59E0B; font-size: 2rem; margin-bottom: 10px;">¡Pedido Exitoso!</h2>
+            <p style="margin: 0 0 30px; font-size: 1.1rem; font-family: 'Inter', sans-serif; color: var(--text-gray);">Tu pedido está siendo procesado por WhatsApp.</p>
+            <button class="btn-primary" onclick="resetApp()">Aceptar</button>
+        </div>
+    </div>
+
+    <!-- Nuevo: Estructura del Carrusel de Imágenes -->
+    <div class="banner-carousel">
+        <div class="carousel-track" id="carousel-track">
+            <img src="img/banner1.jpg" class="banner-slide" loading="lazy" alt="Banner 1">
+            <img src="img/banner2.jpg" class="banner-slide" loading="lazy" alt="Banner 2">
+            <img src="img/banner3.jpg" class="banner-slide" loading="lazy" alt="Banner 3">
+        </div>
+    </div>
+    
+    <img src="LogoCountryBurger.svg" class="logo" loading="lazy">
+
+    <footer>
+        <h3>COUNTRY BURGER</h3>
+        <p>📍 Kr 9 No 9 - 27 Palermo - Huila</p>
+        <p>🕒 Horario de atención: Domingo a Domingo de 5:00PM a 11:00PM</p>
+        <p>📞 Domicilios: 311 4662581</p>
+        <div style="margin-top: 15px;">
+            <p>📱 IG: @countryburgerpalermo</p>
+        </div>
+        <p style="font-size: 0.7rem; margin-top: 25px; color: #777; line-height: 1.6;">
+            &copy; 2026 Country Burger. Todos los derechos reservados.
+            Desarrollado con ❤️ por <a href="https://soynico.netlify.app/" style="text-decoration: none; color: #02bada; margin-bottom: 0; line-height: 1; cursor: pointer; font-weight: 600;" target="_blank">soynico.click</a>
+        </p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
